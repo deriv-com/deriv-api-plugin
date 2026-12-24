@@ -33,9 +33,9 @@
 //
 // File source (two modes):
 //   - default: the committed tree via `git ls-files` (public-repo CI).
-//   - `--dir <path>`: a FILESYSTEM WALK of <path> (used by publish.yml to check a
-//     freshly-unpacked, not-yet-tracked staging tree — `git ls-files` there would
-//     return empty and pass vacuously, a silent failure).
+//   - `--dir <path>`: a FILESYSTEM WALK of <path> (used to check an untracked
+//     staging tree, as the source-side build test does — `git ls-files` there
+//     would return empty and pass vacuously, a silent failure).
 //
 // Contract: exit 0 when all checks pass; exit non-zero and print `FAIL:` lines
 // otherwise.

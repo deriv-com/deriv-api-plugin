@@ -5,7 +5,9 @@
       "url": "https://mcp-api.deriv.com/mcp",
       "serverInfo": {
         "name": "deriv-api"
-      }
+      },
+      "oauth": { "clientId": "3574PuWe5RxRe4B8KaE8X", "callbackPort": 28744 },
+      "auth": { "CLIENT_ID": "3574PuWe5RxRe4B8KaE8X" }
     }
   }
 }

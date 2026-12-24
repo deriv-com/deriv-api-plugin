@@ -9,6 +9,7 @@ The trust boundary runs:
 
 ```
 your MCP host  ⟷  Deriv-hosted read-only MCP server  ⟷  developers.deriv.com
+                                                   ⟷  Deriv account API (account tools only)
 ```
 
 - **Client to hosted server.** The MCP host connects to the Deriv-hosted MCP
@@ -20,25 +21,43 @@ your MCP host  ⟷  Deriv-hosted read-only MCP server  ⟷  developers.deriv.com
   a portable package's root `mcp.json` is what OpenAI discovers; that
   field cannot replace it. That matches what we measured on 2026-10-01 with
   Codex CLI 0.159.2. Both files name the same server at the same URL. The
-  connection is
-  **unauthenticated and credential-free**: no authentication is required to call
-  the server, and none is accepted. The plugin does not sign in to Deriv and
-  does not collect API tokens. It asks you to configure nothing. There are
-  no user Deriv credentials in this plugin.
+  documentation tools need no sign-in. The account tools (`account_whoami`,
+  `account_markup_statistics`) ask you to sign in with Deriv, as the next item
+  describes. Account-tool sign-in works through the plugin in Claude Code only.
+  In Cursor, add the server by hand. After sign-in, your MCP host adds the access token to every
+  request it sends to the hosted server on that connection, including the
+  documentation tools. The server asks for sign-in only when an account tool
+  is called, and it uses the token only for the account tools. It does not
+  store, log or send the token to analytics.
+  The plugin does not collect API tokens and ships no secret: your
+  MCP host keeps the tokens, and the plugin stores none. It asks you to
+  configure nothing. There are no user Deriv credentials in this plugin.
   The hosted server's own deployment secrets are never part of the plugin.
   `.mcp.json` records the expected initialize `serverInfo.name`
   (`deriv-api`). Cursor, Claude Code, and Codex still connect because
   they do not enforce that field. Deriv checks a captured initialize
   against it before promoting a release; no host enforces it. A
   different build that reports the same name still matches.
-- **Hosted server to Deriv docs.** The server fetches from a **single approved
-  origin**, `developers.deriv.com`, and no other. It reads public documentation
-  and schemas only.
+- **Account sign-in.** The account tools `account_whoami` and
+  `account_markup_statistics` read the signed-in account's user info and the
+  markup statistics of your account's apps. To use them, your MCP host signs in with Deriv's official public
+  client using PKCE, with no client secret, and asks for the scopes
+  `application_read` and `offline_access`. You sign in on Deriv's own page. The
+  hosted server accepts only OAuth access tokens, refuses personal access
+  tokens, and stores no token. Your MCP host keeps the tokens, and the plugin
+  stores none.
+- **Hosted server to Deriv docs.** The documentation tools fetch from a
+  **single approved origin**, `developers.deriv.com`, and no other. They read
+  public documentation and schemas only.
+- **Hosted server to the Deriv account API.** For the account tools only, the
+  hosted server sends the user's access token to the Deriv account API:
+  `auth.deriv.com` for user info and `api.derivws.com` for the markup statistics of your account's apps.
+  It sends the token to no other origin and follows no redirect.
 
-The hosted server is **read-only**. None of its tools writes, holds a
-credential, signs in, or places a trade — the tools search endpoints, read
-schemas, fields, and worked examples, validate payloads, and serve task-based
-guidance.
+The hosted server is **read-only**: no tool writes or places a trade. The
+documentation tools search endpoints, read schemas, fields, and worked
+examples, validate payloads, and serve task-based guidance; the account tools
+only read.
 
 The plugin does not collect, store, or send the user's Deriv account credentials.
 Tool-call arguments, including a `validate_payload` body, reach the hosted
