@@ -47,8 +47,8 @@ That registers this repository as a Codex marketplace. Install **deriv** from th
 Plugins Directory, then restart Codex so it picks up the hosted MCP server. To
 refresh an existing install after a listing change, run `codex plugin marketplace upgrade`.
 If Codex shows an authentication step during install, that is Codex's
-generic MCP install flow — the plugin itself needs no Deriv sign-in
-and asks for no API token.
+generic MCP install flow — installing the plugin needs no Deriv sign-in
+and asks for no API token. Account-tool sign-in works through the plugin in Claude Code only, and Cursor requires a server added by hand.
 
 ### Antigravity
 
@@ -129,7 +129,7 @@ If the plugin is already installed on that host, do not also copy skills or run
 
 | Server key | URL | Purpose |
 | --- | --- | --- |
-| `deriv` | `https://mcp-api.deriv.com/mcp` | Live schemas, field facts, payload validation, and task guides |
+| `deriv` | `https://mcp-api.deriv.com/mcp` | Live schemas, field facts, payload validation, and task guides; account lookups that need sign-in |
 
 The server is declared twice at the plugin root: `.mcp.json` (`type: "http"`)
 is what Cursor and Claude Code read, and `mcp.json` (`type: "streamable-http"`,
@@ -148,11 +148,47 @@ Antigravity reads `mcp_config.json`, and Kimi reads the `mcpServers` entry in
 ## Usage
 
 Once installed, the plugin's MCP tools, the Cursor rule, and the bundled skills
-are available to the agent automatically. **No credentials and no configuration
-are required** — the plugin requires no Deriv account credentials. The hosted
-server reads public Deriv API documentation and schemas to answer questions and
-validate payloads; it does not sign in, store keys, or ask you to set anything
-up. Tool-call arguments, including a `validate_payload` body, reach the hosted
+are available to the agent automatically. **The plugin itself needs
+no credentials and no configuration** — the plugin collects no Deriv account
+credentials, and the documentation tools need no sign-in. They read public Deriv
+API documentation and schemas to answer questions and validate payloads.
+
+Try asking:
+
+- Which fields does the `proposal` request need?
+- Can you check this `buy` payload against the schema?
+- Can you show my app markup for last week? (needs sign-in)
+
+The account tools (`account_whoami` and `account_markup_statistics`) ask you to
+sign in with Deriv, on Deriv's own page. Once you sign in, they read your
+account's user info and the markup statistics of your account's apps, with the
+scopes `application_read` and `offline_access`. Your MCP host keeps the tokens, and the plugin stores none.
+
+Account-tool sign-in works through the plugin in Claude Code only.
+Ask for your account data, or run `/mcp`, select the plugin's `deriv` server,
+and select **Authenticate**.
+In Claude Code, sign-in listens on local port 28744; if another program uses that
+port, close it and try the account tool again.
+
+In Cursor, add the server by hand to use the account tools. Cursor doesn't yet complete sign-in for servers that come from a plugin, so this setup is needed for now. The documentation tools need none of these steps.
+
+1. Add `deriv-api` inside `mcpServers` in `~/.cursor/mcp.json`. Keep any other entries.
+
+   ```json
+   {
+     "mcpServers": {
+       "deriv-api": {
+         "url": "https://mcp-api.deriv.com/mcp",
+         "auth": { "CLIENT_ID": "3574PuWe5RxRe4B8KaE8X" }
+       }
+     }
+   }
+   ```
+
+2. Restart Cursor. Open **Customize**, select the **Deriv** plugin, and click **Deriv** under **MCPs**. Cursor shows `deriv-api` there as the **User** source. Turn **User** on and **Plugin** off. The skills and the rule stay on.
+3. In a new chat, ask Cursor to log in to the `deriv-api` MCP server. Select **Sign In**, then allow access in the browser.
+
+Tool-call arguments, including a `validate_payload` body, reach the hosted
 server, so keep API tokens and other secrets out of tool-call arguments.
 When you build an integration that itself calls the Deriv API, your own
 application supplies its own credentials.
