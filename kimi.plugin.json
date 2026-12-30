@@ -1,13 +1,13 @@
 {
   "name": "deriv",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "Live Deriv API schemas, payload validation, and guides for authentication, subscriptions, trades, and errors.",
   "keywords": ["deriv", "trading", "api", "websocket", "rest", "options", "finance", "fintech"],
   "author": { "name": "Deriv", "email": "api-support@deriv.com" },
   "homepage": "https://developers.deriv.com",
   "license": "MIT",
   "interface": {
-    "displayName": "Deriv",
+    "displayName": "Deriv API",
     "shortDescription": "Deriv API schemas and guides",
     "longDescription": "Live Deriv API schemas, payload validation, and guides for authentication, subscriptions, trades, and errors. Search endpoints, read current request and response fields, use worked examples, and validate payloads. This plugin doesn't sign in to a Deriv account, store keys, or place trades.",
     "developerName": "Deriv",

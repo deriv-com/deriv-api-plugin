@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "deriv",
-  "displayName": "Deriv",
+  "displayName": "Deriv API",
   "description": "Live Deriv API schemas, payload validation, and guides for authentication, subscriptions, trades, and errors.",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "logo": "./assets/logo.png",
   "suggestedPrompts": [
     "Look up the live schema for a Deriv API endpoint",

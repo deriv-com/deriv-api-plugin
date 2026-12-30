@@ -185,7 +185,7 @@ In Cursor, add the server by hand to use the account tools. Cursor doesn't yet c
    }
    ```
 
-2. Restart Cursor. Open **Customize**, select the **Deriv** plugin, and click **Deriv** under **MCPs**. Cursor shows `deriv-api` there as the **User** source. Turn **User** on and **Plugin** off. The skills and the rule stay on.
+2. Restart Cursor. Open **Customize**, select the **Deriv API** plugin, and click its server under **MCPs**. Cursor shows `deriv-api` there as the **User** source. Turn **User** on and **Plugin** off. The skills and the rule stay on.
 3. In a new chat, ask Cursor to log in to the `deriv-api` MCP server. Select **Sign In**, then allow access in the browser.
 
 Tool-call arguments, including a `validate_payload` body, reach the hosted
